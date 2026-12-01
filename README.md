@@ -3,11 +3,11 @@
 Cloud accounting ERP for **TABEER TRAVEL & TOURS** (PKR, English, financial year July–June).
 Stack: React + Vite + TypeScript + Tailwind, Cloudflare Worker (Hono) API, D1 (SQLite), R2.
 
-> **Status: Milestone 1 of 6.** Done and tested: schema + migrations, accounting core (money, journal
-> validation, balances, financial year), authentication, roles/permissions, user management, login UI.
-> Not built yet (they are hidden from the menu, not faked): dashboard, agents, suppliers, ledgers,
-> transactions, receipts/payments, cash & bank, income/expenses, invoices, reports, settings/backup,
-> chart-of-accounts screens.
+> **Status: Milestone 2 of 6.** Done and tested: schema + migrations, accounting core, authentication, roles,
+> user management, **chart of accounts, atomic posting engine, general journal, reversal/correction, period
+> closing, account ledgers and trial balance** (screens: Transactions & Journal, Chart of Accounts).
+> Not built yet (hidden from the menu, not faked): dashboard, agents, suppliers, agent/supplier/customer
+> ledger screens, receipts/payments, cash & bank, income/expenses, invoices, reports, settings/backup.
 
 ## Layout
 ```
@@ -62,3 +62,18 @@ the reset link is not emailed; an admin can set a new password from User Managem
 - Password hashing is PBKDF2-SHA256 at 100,000 iterations, the maximum the Workers runtime allows. The count is
   stored per hash so it can be raised if Cloudflare lifts the cap.
 - Login locks an account for 15 minutes after 5 failed attempts; every attempt is recorded in login history.
+
+## Accounting engine (M2)
+- **One write path:** `apps/api/src/posting.ts`. Every entry is written in a single D1 batch (header, lines, number,
+  transaction row, audit row). A final in-database check inserts NULL if debits != credits or the header total
+  differs, which aborts and rolls back the whole batch, so an unbalanced entry cannot be stored even by a bug.
+- **Numbers** like `JV-2026-27-00001` come from a per-type, per-financial-year counter inside the same batch, so
+  they are unique and gap-free (a failed post rolls the counter back too).
+- **Idempotency:** send an `idempotencyKey` (or `Idempotency-Key` header); a repeat returns the original entry.
+- **Parties:** lines on a control account (receivable/payable) must name an agent, supplier or customer, and only
+  the matching control account is allowed for each party type. A party's ledger is a filtered view of the journal.
+- **Corrections:** posted entries are never edited. Reverse (mirror entry) or Correct (reverse + replacement, atomic).
+  An entry can be reversed once; a reversal cannot be reversed. History is kept and linked.
+- **Periods:** the Jul–Jun financial year is created automatically on first use. Closing needs `periods.close`
+  (Admin, Super Admin); only a Super Admin can reopen. The database also rejects entries in closed periods.
+- Account reconciliation (statement matching) is planned with Cash & Bank in M4.

@@ -4,6 +4,9 @@ import { csrfGuard } from "./auth";
 import { authRoutes } from "./routes/auth";
 import { bootstrapRoutes } from "./routes/bootstrap";
 import { userRoutes } from "./routes/users";
+import { accountRoutes, trialBalanceRoutes } from "./routes/accounts";
+import { journalRoutes } from "./routes/journal";
+import { periodRoutes } from "./routes/periods";
 
 const app = new Hono<AppEnv>();
 
@@ -24,6 +27,10 @@ app.get("/api/health", async (c) => {
 app.route("/api/bootstrap", bootstrapRoutes);
 app.route("/api/auth", authRoutes);
 app.route("/api/users", userRoutes);
+app.route("/api/accounts", accountRoutes);
+app.route("/api/trial-balance", trialBalanceRoutes);
+app.route("/api/journal", journalRoutes);
+app.route("/api/periods", periodRoutes);
 
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 app.onError((err, c) => {

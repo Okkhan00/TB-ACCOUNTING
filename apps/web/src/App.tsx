@@ -6,8 +6,10 @@ import { Login } from "./pages/Login";
 import { Forgot, Reset } from "./pages/ForgotReset";
 import { Account } from "./pages/Account";
 import { Users } from "./pages/Users";
+import { Accounts } from "./pages/Accounts";
+import { Journal } from "./pages/Journal";
 
-const PAGES: Record<string, React.ReactElement> = { "/users": <Users /> };
+const PAGES: Record<string, React.ReactElement> = { "/users": <Users />, "/accounts": <Accounts />, "/journal": <Journal /> };
 
 function Gate() {
   const { me, loading, can } = useAuth();
