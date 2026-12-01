@@ -1,0 +1,24 @@
+name = "tabeer-accounting"
+main = "src/index.ts"
+compatibility_date = "2026-08-01"
+
+# Serves the built React app from the same origin as the API (cookies just work).
+[assets]
+directory = "../web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tabeer-accounting-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "../../migrations"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "tabeer-accounting-files"
+
+# Secrets (set with `wrangler secret put`): BOOTSTRAP_SECRET, optional RESEND_API_KEY, MAIL_FROM
+[vars]
+APP_URL = "http://localhost:8787"

@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #0a0f2c;
+  --color-navy-900: #0f1535;
+  --color-navy-800: #161e4a;
+  --color-navy-700: #1f2a63;
+  --color-royal-700: #4c2a9a;
+  --color-royal-600: #5b34b5;
+  --color-royal-500: #6d46cc;
+  --color-royal-100: #ece6fa;
+  --color-gold-500: #c9a54c;
+  --color-gold-400: #d8b865;
+  --color-grid: #f3f4f7;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html, body, #root { height: 100%; }
+body { @apply bg-white text-slate-800 antialiased; }
+.num { font-variant-numeric: tabular-nums; }
+
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-royal-500 focus-visible:ring-offset-1; }
+.btn-primary { @apply btn bg-royal-600 text-white hover:bg-royal-700; }
+.btn-ghost { @apply btn bg-white text-slate-700 border border-slate-300 hover:bg-slate-50; }
+.btn-danger { @apply btn bg-white text-red-700 border border-red-300 hover:bg-red-50; }
+.input { @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:border-royal-500 focus:outline-none focus:ring-2 focus:ring-royal-500/25; }
+.label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600; }
+.card { @apply rounded-lg border border-slate-200 bg-white shadow-sm; }
+.th { @apply sticky top-0 bg-grid px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-600 border-b border-slate-200; }
+.td { @apply px-3 py-2 text-sm border-b border-slate-100; }
