@@ -7,6 +7,8 @@ import { userRoutes } from "./routes/users";
 import { accountRoutes, trialBalanceRoutes } from "./routes/accounts";
 import { journalRoutes } from "./routes/journal";
 import { periodRoutes } from "./routes/periods";
+import { partyRoutes, lookupRoutes } from "./routes/parties";
+import { ledgerRoutes } from "./routes/ledgers";
 
 const app = new Hono<AppEnv>();
 
@@ -31,6 +33,11 @@ app.route("/api/accounts", accountRoutes);
 app.route("/api/trial-balance", trialBalanceRoutes);
 app.route("/api/journal", journalRoutes);
 app.route("/api/periods", periodRoutes);
+app.route("/api/agents", partyRoutes("agent"));
+app.route("/api/suppliers", partyRoutes("supplier"));
+app.route("/api/customers", partyRoutes("customer"));
+app.route("/api/lookups", lookupRoutes);
+app.route("/api/ledgers", ledgerRoutes);
 
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 app.onError((err, c) => {

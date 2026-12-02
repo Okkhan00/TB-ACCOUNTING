@@ -3,10 +3,9 @@ import { accountBalance, type AccountType } from "@tabeer/core";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import { Amount, ErrorBox, Modal, Tabs, today } from "../components/ui";
+import { LedgerGrid } from "../components/LedgerGrid";
 
 interface Acc { id: number; code: string; name: string; type: AccountType; subtype: string; isControl: number; isSystem: number; isActive: number; debit: number; credit: number }
-interface LRow { lineId: number; entryNo: string; date: string; description: string; kind: string; referenceNo: string | null; paymentMethod: string | null; status: string; debit: number; credit: number; balance: number; side: "Dr" | "Cr"; memo: string | null }
-interface Ledger { account: { code: string; name: string }; opening: { amount: number; side: "Dr" | "Cr" }; rows: LRow[]; totalDebit: number; totalCredit: number; closing: { amount: number; side: "Dr" | "Cr" } }
 interface TB { rows: { id: number; code: string; name: string; type: string; balanceDebit: number; balanceCredit: number }[]; totalDebit: number; totalCredit: number; balanced: boolean }
 
 const TYPE_LABEL: Record<string, string> = { asset: "Assets", liability: "Liabilities", equity: "Equity", revenue: "Revenue", expense: "Expenses" };
@@ -86,46 +85,8 @@ export function Accounts() {
           </form>
         </Modal>
       )}
-      {ledgerFor && <LedgerModal acc={ledgerFor} onClose={() => setLedgerFor(null)} />}
+      {ledgerFor && <Modal title={`General Ledger — ${ledgerFor.code} ${ledgerFor.name}`} onClose={() => setLedgerFor(null)} full><LedgerGrid type="account" id={ledgerFor.id} /></Modal>}
     </div>
-  );
-}
-
-function LedgerModal({ acc, onClose }: { acc: Acc; onClose: () => void }) {
-  const [from, setFrom] = useState(""); const [to, setTo] = useState("");
-  const [data, setData] = useState<Ledger | null>(null); const [error, setError] = useState("");
-  useEffect(() => {
-    const q = new URLSearchParams(); if (from) q.set("from", from); if (to) q.set("to", to);
-    api<Ledger>(`/accounts/${acc.id}/ledger?${q}`).then(setData).catch((e) => setError(e.message));
-  }, [acc.id, from, to]);
-  return (
-    <Modal title={`General Ledger — ${acc.code} ${acc.name}`} onClose={onClose} wide>
-      <ErrorBox msg={error} />
-      <div className="mb-3 flex flex-wrap gap-3">
-        <div><label className="label" htmlFor="lf">From</label><input id="lf" type="date" className="input" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
-        <div><label className="label" htmlFor="lt">To</label><input id="lt" type="date" className="input" value={to} onChange={(e) => setTo(e.target.value)} /></div>
-      </div>
-      {data && (
-        <div className="max-h-[55vh] overflow-auto rounded border border-slate-200">
-          <table className="w-full min-w-[760px] border-collapse">
-            <thead><tr><th className="th">Date</th><th className="th">Entry</th><th className="th">Description</th><th className="th text-right">Debit</th><th className="th text-right">Credit</th><th className="th text-right">Balance</th></tr></thead>
-            <tbody>
-              <tr className="bg-slate-50 font-medium"><td className="td" colSpan={5}>Opening balance</td><td className="td text-right"><Amount v={data.opening.amount} side={data.opening.side} /></td></tr>
-              {data.rows.map((r) => (
-                <tr key={r.lineId} className={r.status === "reversed" ? "text-slate-400 line-through decoration-slate-300" : ""}>
-                  <td className="td num">{r.date}</td><td className="td num">{r.entryNo}</td><td className="td">{r.description}</td>
-                  <td className="td text-right"><Amount v={r.debit} /></td><td className="td text-right"><Amount v={r.credit} /></td>
-                  <td className="td text-right"><Amount v={r.balance} side={r.side} /></td>
-                </tr>
-              ))}
-              <tr className="bg-slate-50 font-semibold"><td className="td" colSpan={3}>Totals / closing balance</td>
-                <td className="td text-right"><Amount v={data.totalDebit} /></td><td className="td text-right"><Amount v={data.totalCredit} /></td>
-                <td className="td text-right"><Amount v={data.closing.amount} side={data.closing.side} /></td></tr>
-            </tbody>
-          </table>
-        </div>
-      )}
-    </Modal>
   );
 }
 

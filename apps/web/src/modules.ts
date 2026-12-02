@@ -11,11 +11,11 @@ export interface ModuleDef {
 
 export const MODULES: ModuleDef[] = [
   { no: "01", label: "Dashboard", path: "/dashboard", icon: LayoutDashboard, perm: "dashboard.view", built: false },
-  { no: "02", label: "Agents", path: "/agents", icon: Users, perm: "agents.view", built: false },
-  { no: "03", label: "Suppliers", path: "/suppliers", icon: Truck, perm: "suppliers.view", built: false },
-  { no: "04", label: "Agent Ledger", path: "/ledger/agents", icon: BookOpen, perm: "ledger.view", built: false },
-  { no: "05", label: "Supplier Ledger", path: "/ledger/suppliers", icon: Notebook, perm: "ledger.view", built: false },
-  { no: "06", label: "Customer Ledger", path: "/ledger/customers", icon: UserRound, perm: "ledger.view", built: false },
+  { no: "02", label: "Agents", path: "/agents", icon: Users, perm: "agents.view", built: true },
+  { no: "03", label: "Suppliers", path: "/suppliers", icon: Truck, perm: "suppliers.view", built: true },
+  { no: "04", label: "Agent Ledger", path: "/ledger/agents", icon: BookOpen, perm: "ledger.view", built: true },
+  { no: "05", label: "Supplier Ledger", path: "/ledger/suppliers", icon: Notebook, perm: "ledger.view", built: true },
+  { no: "06", label: "Customer Ledger", path: "/ledger/customers", icon: UserRound, perm: "ledger.view", built: true },
   { no: "07", label: "Transactions & Journal", path: "/journal", icon: ArrowLeftRight, perm: "journal.view", built: true },
   { no: "08", label: "Receipts & Payments", path: "/receipts-payments", icon: Receipt, perm: "receipts.view", built: false },
   { no: "09", label: "Cash & Bank", path: "/cash-bank", icon: Landmark, perm: "cashbank.view", built: false },

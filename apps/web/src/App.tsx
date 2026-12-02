@@ -8,8 +8,13 @@ import { Account } from "./pages/Account";
 import { Users } from "./pages/Users";
 import { Accounts } from "./pages/Accounts";
 import { Journal } from "./pages/Journal";
+import { PartiesPage } from "./pages/Parties";
+import { PartyProfile } from "./pages/PartyProfile";
+import { LedgerPage } from "./pages/LedgerPage";
 
-const PAGES: Record<string, React.ReactElement> = { "/users": <Users />, "/accounts": <Accounts />, "/journal": <Journal /> };
+const PAGES: Record<string, React.ReactElement> = { "/users": <Users />, "/accounts": <Accounts />, "/journal": <Journal />,
+  "/agents": <PartiesPage type="agent" />, "/suppliers": <PartiesPage type="supplier" />,
+  "/ledger/agents": <LedgerPage type="agent" />, "/ledger/suppliers": <LedgerPage type="supplier" />, "/ledger/customers": <LedgerPage type="customer" /> };
 
 function Gate() {
   const { me, loading, can } = useAuth();
@@ -31,6 +36,8 @@ function Gate() {
         <Route path="/" element={<Navigate to={home} replace />} />
         <Route path="/account" element={<Account />} />
         {built.map((m) => <Route key={m.path} path={m.path} element={PAGES[m.path]} />)}
+        {can("agents.view") && <Route path="/agents/:id" element={<PartyProfile type="agent" />} />}
+        {can("suppliers.view") && <Route path="/suppliers/:id" element={<PartyProfile type="supplier" />} />}
         <Route path="*" element={<Navigate to={home} replace />} />
       </Route>
     </Routes>

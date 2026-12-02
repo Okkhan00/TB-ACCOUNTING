@@ -2,7 +2,10 @@
   "name": "tabeer-accounting",
   "private": true,
   "version": "0.1.0",
-  "workspaces": ["packages/*", "apps/*"],
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
     "test": "npm run test -w @tabeer/core",
     "typecheck": "npm run typecheck -w @tabeer/core && npm run typecheck -w @tabeer/api && npm run typecheck -w @tabeer/web",

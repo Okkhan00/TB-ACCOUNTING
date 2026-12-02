@@ -88,10 +88,13 @@ async function checkLines(db: D1Database, lines: JournalLineInput[], opts: { che
 
 interface Built { key: string; statements: D1PreparedStatement[] }
 
+/** Lets callers add their own statements (e.g. a receipt voucher row) to the same atomic batch. */
+export type ExtraStatements = (key: string) => D1PreparedStatement[];
+
 /** Builds the statements for one entry. They must run inside a single db.batch() (atomic). */
 async function buildPost(
   db: D1Database, input: PostInput, userId: number, ip: string,
-  o: { reversesEntryId?: number; checkPartyActive?: boolean; key?: string } = {},
+  o: { reversesEntryId?: number; checkPartyActive?: boolean; key?: string; extra?: ExtraStatements } = {},
 ): Promise<Built> {
   if (!isRealDate(input.date)) throw new PostingError(400, "Invalid date (use YYYY-MM-DD)");
   if (!input.description.trim()) throw new PostingError(400, "Description is required");
@@ -120,6 +123,7 @@ async function buildPost(
   st.push(db.prepare(
     `INSERT INTO transactions (journal_entry_id, type, party_type, party_id, amount, remarks) VALUES (${sel},?,?,?,?,?)`,
   ).bind(key, input.kind, firstParty?.partyType ?? null, firstParty?.partyId ?? null, totals.debit, input.notes ?? null));
+  if (o.extra) st.push(...o.extra(key));
   // Database-level proof that the stored entry balances and matches its header; NULL aborts + rolls back the batch.
   st.push(db.prepare(
     `INSERT INTO balance_check (ok) SELECT CASE WHEN SUM(debit) = SUM(credit) AND SUM(debit) = (SELECT total_amount FROM journal_entries WHERE id = ${sel}) THEN 1 END
@@ -145,12 +149,12 @@ function mapDbError(e: unknown): never {
   throw e;
 }
 
-export async function postJournal(db: D1Database, input: PostInput, userId: number, ip: string): Promise<PostResult> {
+export async function postJournal(db: D1Database, input: PostInput, userId: number, ip: string, extra?: ExtraStatements): Promise<PostResult> {
   if (input.idempotencyKey) {
     const dup = await lookupByKey(db, input.idempotencyKey);
     if (dup) return { id: dup.id, entryNo: dup.entry_no, duplicate: true };
   }
-  const { key, statements } = await buildPost(db, input, userId, ip);
+  const { key, statements } = await buildPost(db, input, userId, ip, { extra });
   try { await db.batch(statements); } catch (e) {
     if (input.idempotencyKey && /UNIQUE constraint failed: journal_entries.idempotency_key/.test(String(e))) {
       const dup = await lookupByKey(db, key);

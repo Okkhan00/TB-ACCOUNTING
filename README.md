@@ -3,11 +3,13 @@
 Cloud accounting ERP for **TABEER TRAVEL & TOURS** (PKR, English, financial year July–June).
 Stack: React + Vite + TypeScript + Tailwind, Cloudflare Worker (Hono) API, D1 (SQLite), R2.
 
-> **Status: Milestone 2 of 6.** Done and tested: schema + migrations, accounting core, authentication, roles,
-> user management, **chart of accounts, atomic posting engine, general journal, reversal/correction, period
-> closing, account ledgers and trial balance** (screens: Transactions & Journal, Chart of Accounts).
-> Not built yet (hidden from the menu, not faked): dashboard, agents, suppliers, agent/supplier/customer
-> ledger screens, receipts/payments, cash & bank, income/expenses, invoices, reports, settings/backup.
+> **Status: Milestone 3 of 6.** Done and tested: schema + migrations, accounting core, authentication, roles,
+> user management, chart of accounts, atomic posting engine, general journal, reversal/correction, period closing,
+> trial balance, **agents, suppliers, walk-in customers, party transactions, and the Excel-style ledger grid**
+> (resize / hide / custom columns, sort, search, filters, virtual scrolling, Save/Cancel remarks, Excel / PDF / print).
+> Not built yet (hidden from the menu, not faked): dashboard, receipts & payments screens, cash & bank, income &
+> expenses, invoices & vouchers, financial reports, settings & backup. Optional file attachments on transactions
+> arrive with R2 handling in a later milestone.
 
 ## Layout
 ```
@@ -77,3 +79,20 @@ the reset link is not emailed; an admin can set a new password from User Managem
 - **Periods:** the Jul–Jun financial year is created automatically on first use. Closing needs `periods.close`
   (Admin, Super Admin); only a Super Admin can reopen. The database also rejects entries in closed periods.
 - Account reconciliation (statement matching) is planned with Cash & Bank in M4.
+
+## Agents, suppliers, customers and ledgers (M3)
+- **Codes** are automatic (`AG-0001`, `SU-0001`, `CU-0001`). Edits use a version number, so two people editing the same
+  profile cannot silently overwrite each other (the second gets a clear conflict message).
+- **Opening balances** are posted as real opening journal entries against *Opening Balance Equity* (3900).
+- **Customers:** all walk-in customers live together in one pooled ledger (`CU-0001`), as requested.
+- **Agent credit limit** blocks a sale that would exceed it; only users who can manage agents may override.
+- **Sub-ledger rule:** an agent/supplier/customer ledger is just the journal filtered by that party, so it can never
+  drift from the General Ledger. A test checks that the agent ledgers always add up to Accounts Receivable.
+- **Ledger grid:** only *Remarks* and custom columns are editable, and only with an explicit Save / Cancel. Amounts, dates
+  and descriptions can never be edited in place; use Reverse (or Correct on the Journal screen) instead. Column widths,
+  visibility and custom columns are stored per ledger and shared by all users who can see it.
+- **Exports** (Excel, PDF, print) contain exactly the rows and columns you currently see, plus opening, totals and closing.
+
+## Known notes
+- `npm audit` reports 2 moderate findings from `uuid` inside the `exceljs` export library (GHSA-w5hq-g745-h8pq, only
+  affects calls that pass an output buffer, which this app never does). Install with `npm install --legacy-peer-deps`.
