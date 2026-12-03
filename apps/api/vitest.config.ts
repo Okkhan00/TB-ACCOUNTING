@@ -10,7 +10,7 @@ export default defineConfig(async () => {
         wrangler: { configPath: "./wrangler.toml" },
         miniflare: {
           bindings: { TEST_MIGRATIONS: migrations, BOOTSTRAP_SECRET: "test-bootstrap-secret-0123456789", APP_URL: "http://localhost" },
-          d1Databases: ["DB"],
+          d1Databases: ["DB", "RESTORE_DB"],
           r2Buckets: ["FILES"],
         },
       }),

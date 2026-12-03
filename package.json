@@ -7,7 +7,7 @@
     "apps/*"
   ],
   "scripts": {
-    "test": "npm run test -w @tabeer/core",
+    "test": "npm run test -w @tabeer/core && npm run test -w @tabeer/api",
     "typecheck": "npm run typecheck -w @tabeer/core && npm run typecheck -w @tabeer/api && npm run typecheck -w @tabeer/web",
     "build:web": "npm run build -w @tabeer/web",
     "dev:api": "npm run dev -w @tabeer/api",

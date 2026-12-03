@@ -1,58 +1,111 @@
 # TABEER ACCOUNTING
 
-Cloud accounting ERP for **TABEER TRAVEL & TOURS** (PKR, English, financial year July–June).
-Stack: React + Vite + TypeScript + Tailwind, Cloudflare Worker (Hono) API, D1 (SQLite), R2.
+A cloud accounting system for **TABEER TRAVEL & TOURS**: agents, suppliers, walk-in customers, true double-entry books,
+invoices, receipts, payments, cash & bank, reports, audit trail and backups.
+Currency **PKR** · language **English** · financial year **July–June**.
+Built with React + Vite + TypeScript + Tailwind (screens), a Cloudflare Worker (server), D1 (database) and R2 (files and backups).
 
-> **Status: Milestone 5 of 6.** Done and tested: accounting core, authentication, roles, user management, chart of accounts,
-> atomic posting engine, journal, reversal/correction, period closing, agents, suppliers, walk-in customers, the Excel-style
-> ledger grid, receipts & payments, cash & bank, income & expenses, and now **invoices & vouchers** (sales, purchase, journal
-> voucher, A4 print/PDF) and **all 15 financial reports** (date range, account filter, search, Excel / PDF / print).
-> Not built yet (hidden from the menu, not faked): dashboard, settings & backup/restore.
+> **Status: all 6 milestones built and tested.** See [docs/TEST_REPORT.md](docs/TEST_REPORT.md) for exactly what was run and what
+> still needs your own Cloudflare account to confirm (a real live deployment and real devices).
 
-## Layout
-```
-packages/core   Pure TS accounting engine (integer paisa) + permission matrix, with unit tests
-apps/api        Cloudflare Worker API (Hono) — also serves the built web app (same origin)
-apps/web        React app
-migrations      Numbered D1 migrations (0001 schema, 0002 seed)
-```
+## What is inside
+| Menu | What it does |
+|---|---|
+| Dashboard | sales, receivables, payables, cash, bank, income, expenses, profit; monthly and daily charts; top agents; date and financial-year filters |
+| Agents / Suppliers | profiles, auto codes, opening balances, credit limits, statements |
+| Agent / Supplier / Customer Ledger | Excel-style ledger: resize, hide, sort, search, filter, custom columns, Excel / PDF / print |
+| Transactions & Journal | manual journal entries, reverse or correct (nothing is ever deleted) |
+| Receipts & Payments | numbered vouchers (RV / PV), A4 print and PDF |
+| Cash & Bank | accounts, deposits, withdrawals, transfers (no overdraft), cashbook, bank reconciliation |
+| Income & Expenses | categories (add your own), receipts attached |
+| Invoices & Vouchers | sales and purchase invoices, payments against invoices, journal vouchers |
+| Financial Reports | 15 reports with date range, account filter, search, Excel / PDF / print |
+| User Management | users and four roles |
+| Settings & Backup | company details, closing financial years, backups |
+| Chart of Accounts | the account list |
+| Audit Trail | who did what and when; reversals; login history |
 
-## Run locally
-```
-npm install --legacy-peer-deps
-npm run build:web
-cd apps/api
-echo 'BOOTSTRAP_SECRET=choose-a-long-random-secret' > .dev.vars
-npx wrangler d1 migrations apply DB --local
-npx wrangler dev            # http://localhost:8787
-```
-Create the first admin (once only):
+Roles: **Super Admin** (everything, backups, settings), **Admin** (users, accounts, closing periods), **Accountant** (day-to-day books and reports), **Staff** (view, create invoices and receipts).
+
+---
+
+# Part 1 — Try it on your own computer (no Cloudflare account needed)
+
+You need **Node.js 20 or newer** (download from nodejs.org) and a terminal.
+
+1. **Open the project.** Download or clone the repository, then open a terminal inside the `TB-ACCOUNTING` folder.
+2. **Install.** `npm install --legacy-peer-deps` (the flag is needed because of a version note in the build tools; it is safe).
+3. **Build the screens.** `npm run build:web`
+4. **Choose a setup secret.** `cd apps/api`, then create a file named `.dev.vars` containing one line:
+   `BOOTSTRAP_SECRET=choose-a-long-random-secret-here`
+5. **Create the local database.** `npx wrangler d1 migrations apply DB --local`
+6. **Start.** `npx wrangler dev` and open **http://localhost:8787**
+7. **Create the first admin (once).** In a second terminal:
 ```
 curl -X POST http://localhost:8787/api/bootstrap \
-  -H 'Content-Type: application/json' -H 'X-Requested-With: tabeer' \
-  -H 'X-Bootstrap-Secret: <your BOOTSTRAP_SECRET>' \
+  -H "Content-Type: application/json" -H "X-Requested-With: tabeer" \
+  -H "X-Bootstrap-Secret: choose-a-long-random-secret-here" \
   -d '{"email":"you@example.com","fullName":"Your Name","password":"A-Strong-Password1"}'
 ```
-Password rules: 10+ characters with upper case, lower case and a digit.
+Passwords need 10+ characters with upper case, lower case and a digit. After this, sign in on the page. The bootstrap call refuses to run again once an admin exists.
 
-## Tests
+# Part 2 — Put it online on Cloudflare
+
+Do these once. Replace names if you like, but keep them consistent.
+
+1. **Create a free Cloudflare account** at cloudflare.com. R2 (file storage) needs a payment method on file, even though small usage is free.
+2. **Log in from the terminal:** `npx wrangler login`
+3. **Create the database:** `npx wrangler d1 create tabeer-accounting-db`
+   Copy the `database_id` it prints and paste it into `apps/api/wrangler.toml` where it says `REPLACE_WITH_YOUR_D1_DATABASE_ID`.
+4. **Create the file/backup storage:** `npx wrangler r2 bucket create tabeer-accounting-files`
+   Never make this bucket public. The app is the only way in, and only for signed-in users.
+5. **Build the screens:** `npm run build:web`
+6. **Create the tables in the online database:** `cd apps/api` then `npx wrangler d1 migrations apply DB --remote`
+7. **Set the setup secret:** `npx wrangler secret put BOOTSTRAP_SECRET` and type a long random value.
+8. **Set your address:** after your first deploy Cloudflare shows a `*.workers.dev` address. Put it in `wrangler.toml` as `APP_URL`
+   (or your own domain later, via the Cloudflare dashboard → Workers → your worker → Domains), then deploy again.
+9. **Deploy:** `npx wrangler deploy`. This publishes the server **and** the screens together (one address, no separate frontend deploy).
+10. **Create the first admin** with the same `curl` as in Part 1, using your online address, then remove the setup secret:
+    `npx wrangler secret delete BOOTSTRAP_SECRET`
+11. **Open your address and sign in.** Add users under *User Management*, set company details under *Settings & Backup*.
+
+Optional password-reset emails: `npx wrangler secret put RESEND_API_KEY` and `MAIL_FROM` (Resend service). Without them an Admin sets a new password from User Management.
+
+**Updating later:** pull the new code, `npm run build:web`, `cd apps/api`, `npx wrangler d1 migrations apply DB --remote` (applies only new migrations), `npx wrangler deploy`.
+
+# Part 3 — Backups and recovery
+
+**Take backups.** *Settings & Backup → Backup & restore → Create backup now* (Super Admin only). The app copies every business table
+into one file in your private R2 bucket, re-reads it, and checks: file present, SHA-256 checksum, valid format, all tables and row counts,
+total debits = total credits, every entry balances, and every attachment file still exists. You see the result immediately; *Verify* repeats it any time.
+Do this at least weekly and before closing a financial year. **Download** a copy and keep it somewhere that is not Cloudflare (for example a USB drive).
+Backups contain password hashes, so treat the file like cash.
+
+**Attachments** (receipt scans) stay in R2 and the app never deletes them; each backup records and checks them.
+
+**Recovering.** Restoring replaces your books, so it is deliberately a careful procedure and not a button.
+*Small mistake in the last 30 days?* Cloudflare D1 can rewind the whole database: `npx wrangler d1 time-travel info DB` then
+`npx wrangler d1 time-travel restore DB --timestamp=<time before the mistake>`. (Use this for disasters, not for ordinary corrections: reverse entries instead.)
+*Rebuilding from a backup file:*
+1. Download the backup `.json` and note the checksum shown in the app.
+2. `node scripts/restore.mjs tabeer-backup-….json restore.sql --sha256 <checksum>`. It stops if the file was changed, is not a TABEER backup, or its books do not balance.
+3. `npx wrangler d1 create tabeer-accounting-db-2`, and put its name and id into `apps/api/wrangler.toml`.
+4. `cd apps/api`, `npx wrangler d1 migrations apply DB --remote`, then `npx wrangler d1 execute DB --remote --file ../../restore.sql`
+5. `npx wrangler deploy`, sign in with your usual password, and compare the Dashboard and Trial Balance with what you expect.
+Keep the old database until you are sure. This exact procedure was run during testing against a real local D1 (see the test report).
+
+# Part 4 — For developers
+
 ```
-npm test                      # core accounting engine
-npm test -w @tabeer/api       # API tests (auth, accounting, parties, cash & bank, invoices, reports) on a real local D1
+packages/core   accounting engine (integer paisa), permissions, amount in words — with unit tests
+apps/api        Cloudflare Worker API (Hono); also serves the built web app from the same address
+apps/web        React app
+migrations      numbered D1 migrations
+scripts         restore tool (restore.mjs)
+e2e             scenario script and local reset helper
+docs            test report
 ```
-
-## Deploy to Cloudflare (first time)
-1. `npx wrangler login`
-2. `npx wrangler d1 create tabeer-accounting-db` → put the returned `database_id` in `apps/api/wrangler.toml`.
-3. `npx wrangler r2 bucket create tabeer-accounting-files`
-4. `npm run build:web`
-5. `cd apps/api && npx wrangler d1 migrations apply DB --remote`
-6. `npx wrangler secret put BOOTSTRAP_SECRET` (long random value)
-7. Set `APP_URL` in `wrangler.toml` to your public URL, then `npx wrangler deploy`
-8. Run the bootstrap `curl` against your public URL, then delete the secret: `npx wrangler secret delete BOOTSTRAP_SECRET`
-
-Optional password-reset email: `wrangler secret put RESEND_API_KEY` and `MAIL_FROM` (Resend). Without these,
-the reset link is not emailed; an admin can set a new password from User Management.
+`npm test` runs all automated tests. `npm run typecheck` checks all three packages. Never edit an applied migration; add a new one.
 
 ## Design notes
 - Money is integer paisa everywhere. Journal triggers in SQLite make posted entries immutable (no update/delete of
@@ -76,7 +129,6 @@ the reset link is not emailed; an admin can set a new password from User Managem
   An entry can be reversed once; a reversal cannot be reversed. History is kept and linked.
 - **Periods:** the Jul–Jun financial year is created automatically on first use. Closing needs `periods.close`
   (Admin, Super Admin); only a Super Admin can reopen. The database also rejects entries in closed periods.
-- Account reconciliation (statement matching) is planned with Cash & Bank in M4.
 
 ## Agents, suppliers, customers and ledgers (M3)
 - **Codes** are automatic (`AG-0001`, `SU-0001`, `CU-0001`). Edits use a version number, so two people editing the same
@@ -113,6 +165,16 @@ the reset link is not emailed; an admin can set a new password from User Managem
   closing equals the sum of cash/bank accounts. Tests assert each of these.
 - Reports list at most 5,000 rows; narrow the dates or pick an account if you see the warning.
 
-## Known notes
+## Known limits
 - `npm audit` reports 2 moderate findings from `uuid` inside the `exceljs` export library (GHSA-w5hq-g745-h8pq, only
   affects calls that pass an output buffer, which this app never does). Install with `npm install --legacy-peer-deps`.
+
+## Dashboard, audit, backup (M6)
+- Every dashboard number is a database query (journal, invoices); nothing is stored or typed in. Receivable, payable, cash and bank are *as at* the end date; sales, income, expenses and profit are for the range.
+- The audit log is append-only at database level (update and delete are rejected). Entries, reversals, corrections, backups, downloads, setting and user changes, period closing and every login attempt are recorded.
+- Backups list every table explicitly; a test fails if a future migration adds a table that the backup does not cover.
+- `scripts/restore-lib.mjs` is used by both the command-line restore and the automated tests, so what is tested is what you run.
+- Backups are built in memory by the Worker. That is fine for a travel agency's books (tens of thousands of entries); if you ever outgrow it, use D1 Time Travel and `wrangler d1 export` as well.
+- One-click restore is intentionally not offered (see Part 3).
+- Reports show at most 5,000 rows per run; narrow the dates for more.
+- Correcting (not only reversing) an agent/supplier entry from its own ledger screen is done on the Transactions & Journal screen.
