@@ -3,12 +3,11 @@
 Cloud accounting ERP for **TABEER TRAVEL & TOURS** (PKR, English, financial year July–June).
 Stack: React + Vite + TypeScript + Tailwind, Cloudflare Worker (Hono) API, D1 (SQLite), R2.
 
-> **Status: Milestone 4 of 6.** Done and tested: schema + migrations, accounting core, authentication, roles,
-> user management, chart of accounts, atomic posting engine, general journal, reversal/correction, period closing,
-> trial balance, agents, suppliers, walk-in customers, party transactions, the Excel-style ledger grid, and now
-> **receipts & payments (printable vouchers), cash & bank (deposits, withdrawals, transfers, reconciliation), and
-> income & expenses (custom categories, optional attachments)**.
-> Not built yet (hidden from the menu, not faked): dashboard, invoices & vouchers, financial reports, settings & backup.
+> **Status: Milestone 5 of 6.** Done and tested: accounting core, authentication, roles, user management, chart of accounts,
+> atomic posting engine, journal, reversal/correction, period closing, agents, suppliers, walk-in customers, the Excel-style
+> ledger grid, receipts & payments, cash & bank, income & expenses, and now **invoices & vouchers** (sales, purchase, journal
+> voucher, A4 print/PDF) and **all 15 financial reports** (date range, account filter, search, Excel / PDF / print).
+> Not built yet (hidden from the menu, not faked): dashboard, settings & backup/restore.
 
 ## Layout
 ```
@@ -39,7 +38,7 @@ Password rules: 10+ characters with upper case, lower case and a digit.
 ## Tests
 ```
 npm test                      # core accounting engine
-npm test -w @tabeer/api       # API tests (auth, accounting, parties, cash & bank) on a real local D1
+npm test -w @tabeer/api       # API tests (auth, accounting, parties, cash & bank, invoices, reports) on a real local D1
 ```
 
 ## Deploy to Cloudflare (first time)
@@ -102,6 +101,17 @@ the reset link is not emailed; an admin can set a new password from User Managem
   reconciliation can be undone.
 - **Income & expenses** use categories (add your own); they also create a receipt/payment voucher. Attachments (PDF/PNG/JPG,
   5 MB, up to 5 per entry) are checked by file content and **cannot be deleted** once added, to protect the audit trail.
+
+## Invoices and reports (M5)
+- **Invoices** are real journal entries with line items. The invoice number is the entry number (`SI-2026-27-00001`,
+  `PI-…`), so numbers never skip. *Paid*, *outstanding* and *void* are always worked out from the books (linked receipts/payments
+  and the entry's status), never stored twice, so they cannot disagree with the ledger.
+- A payment can be recorded against an invoice (never more than what is outstanding). An invoice with payments cannot be
+  voided until those payments are reversed. Voiding posts a reversal; nothing is deleted.
+- **Reports** are calculated from the journal only. Built-in checks: trial balance debit = credit, balance sheet assets =
+  liabilities + equity (unclosed profit shown separately). Outstanding reports equal the control accounts; cashbook/bankbook
+  closing equals the sum of cash/bank accounts. Tests assert each of these.
+- Reports list at most 5,000 rows; narrow the dates or pick an account if you see the warning.
 
 ## Known notes
 - `npm audit` reports 2 moderate findings from `uuid` inside the `exceljs` export library (GHSA-w5hq-g745-h8pq, only

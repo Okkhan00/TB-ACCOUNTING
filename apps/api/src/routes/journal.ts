@@ -67,7 +67,8 @@ journalRoutes.get("/:id", requirePerm("journal.view"), async (c) => {
        FROM ledger_corrections lc JOIN users u ON u.id = lc.corrected_by
       WHERE lc.original_entry_id = ?1 OR lc.reversal_entry_id = ?1 OR lc.replacement_entry_id = ?1`,
   ).bind(id).all();
-  return c.json({ entry: e, lines, corrections });
+  const { results: st } = await c.env.DB.prepare("SELECT key, value FROM settings WHERE key IN ('company_name','company_address','company_phone','company_email')").all<{ key: string; value: string }>();
+  return c.json({ entry: e, lines, corrections, company: Object.fromEntries(st.map((x) => [x.key, x.value])) });
 });
 
 journalRoutes.post("/", requirePerm("journal.post"), async (c) => {

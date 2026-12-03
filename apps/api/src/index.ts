@@ -13,6 +13,8 @@ import { cashBankRoutes } from "./routes/cashbank";
 import { voucherRoutes } from "./routes/vouchers";
 import { incomeExpenseRoutes } from "./routes/incomeexp";
 import { attachmentRoutes } from "./routes/attachments";
+import { invoiceRoutes } from "./routes/invoices";
+import { reportRoutes } from "./routes/reports";
 
 const app = new Hono<AppEnv>();
 
@@ -47,6 +49,8 @@ app.route("/api/receipts", voucherRoutes("receipt"));
 app.route("/api/payments", voucherRoutes("payment"));
 app.route("/api/ie", incomeExpenseRoutes);
 app.route("/api/attachments", attachmentRoutes);
+app.route("/api/invoices", invoiceRoutes);
+app.route("/api/reports", reportRoutes);
 
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 app.onError((err, c) => {

@@ -14,8 +14,10 @@ import { LedgerPage } from "./pages/LedgerPage";
 import { ReceiptsPayments } from "./pages/ReceiptsPayments";
 import { CashBank } from "./pages/CashBank";
 import { IncomeExpenses } from "./pages/IncomeExpenses";
+import { Invoices } from "./pages/Invoices";
+import { Reports } from "./pages/Reports";
 
-const PAGES: Record<string, React.ReactElement> = { "/users": <Users />, "/accounts": <Accounts />, "/journal": <Journal />, "/receipts-payments": <ReceiptsPayments />, "/cash-bank": <CashBank />, "/income-expenses": <IncomeExpenses />,
+const PAGES: Record<string, React.ReactElement> = { "/users": <Users />, "/accounts": <Accounts />, "/journal": <Journal />, "/receipts-payments": <ReceiptsPayments />, "/cash-bank": <CashBank />, "/income-expenses": <IncomeExpenses />, "/invoices": <Invoices />, "/reports": <Reports />,
   "/agents": <PartiesPage type="agent" />, "/suppliers": <PartiesPage type="supplier" />,
   "/ledger/agents": <LedgerPage type="agent" />, "/ledger/suppliers": <LedgerPage type="supplier" />, "/ledger/customers": <LedgerPage type="customer" /> };
 
