@@ -14,9 +14,9 @@ const KINDS: Record<PartyType, { kind: Kind; label: string }[]> = {
 };
 const newKey = () => crypto.randomUUID().replace(/-/g, "");
 
-export function TransactionForm({ type, partyId, partyName, onClose, onDone }: { type: PartyType; partyId: number; partyName: string; onClose: () => void; onDone: () => void }) {
+export function TransactionForm({ type, partyId, partyName, onClose, onDone, initialKind }: { type: PartyType; partyId: number; partyName: string; onClose: () => void; onDone: () => void; initialKind?: Kind }) {
   const [lk, setLk] = useState<Lookups | null>(null);
-  const [kind, setKind] = useState<Kind>(KINDS[type][0].kind);
+  const [kind, setKind] = useState<Kind>(initialKind ?? KINDS[type][0].kind);
   const [date, setDate] = useState(today());
   const [amount, setAmount] = useState("");
   const [accountId, setAccountId] = useState("");

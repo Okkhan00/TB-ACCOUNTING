@@ -3,13 +3,12 @@
 Cloud accounting ERP for **TABEER TRAVEL & TOURS** (PKR, English, financial year July–June).
 Stack: React + Vite + TypeScript + Tailwind, Cloudflare Worker (Hono) API, D1 (SQLite), R2.
 
-> **Status: Milestone 3 of 6.** Done and tested: schema + migrations, accounting core, authentication, roles,
+> **Status: Milestone 4 of 6.** Done and tested: schema + migrations, accounting core, authentication, roles,
 > user management, chart of accounts, atomic posting engine, general journal, reversal/correction, period closing,
-> trial balance, **agents, suppliers, walk-in customers, party transactions, and the Excel-style ledger grid**
-> (resize / hide / custom columns, sort, search, filters, virtual scrolling, Save/Cancel remarks, Excel / PDF / print).
-> Not built yet (hidden from the menu, not faked): dashboard, receipts & payments screens, cash & bank, income &
-> expenses, invoices & vouchers, financial reports, settings & backup. Optional file attachments on transactions
-> arrive with R2 handling in a later milestone.
+> trial balance, agents, suppliers, walk-in customers, party transactions, the Excel-style ledger grid, and now
+> **receipts & payments (printable vouchers), cash & bank (deposits, withdrawals, transfers, reconciliation), and
+> income & expenses (custom categories, optional attachments)**.
+> Not built yet (hidden from the menu, not faked): dashboard, invoices & vouchers, financial reports, settings & backup.
 
 ## Layout
 ```
@@ -40,7 +39,7 @@ Password rules: 10+ characters with upper case, lower case and a digit.
 ## Tests
 ```
 npm test                      # core accounting engine
-npm test -w @tabeer/api       # API auth + role authorization on a real local D1
+npm test -w @tabeer/api       # API tests (auth, accounting, parties, cash & bank) on a real local D1
 ```
 
 ## Deploy to Cloudflare (first time)
@@ -92,6 +91,17 @@ the reset link is not emailed; an admin can set a new password from User Managem
   and descriptions can never be edited in place; use Reverse (or Correct on the Journal screen) instead. Column widths,
   visibility and custom columns are stored per ledger and shared by all users who can see it.
 - **Exports** (Excel, PDF, print) contain exactly the rows and columns you currently see, plus opening, totals and closing.
+
+## Receipts, cash & bank, income & expenses (M4)
+- **Vouchers:** every receipt/payment gets a gap-free number (`RV-2026-27-00001`, `PV-…`) in the same atomic step as its
+  journal entry. View, print or download an A4 voucher with amount in words and signature lines. Reversing keeps the
+  original, marked reversed.
+- **Moving money:** deposit (cash→bank), withdrawal (bank→cash) and transfer are one balanced entry, so total cash+bank never
+  changes. An account can never go below zero, even when two people transfer at the same instant.
+- **Reconciliation:** tick the items on your bank statement; it only saves when the difference is exactly zero. Only the latest
+  reconciliation can be undone.
+- **Income & expenses** use categories (add your own); they also create a receipt/payment voucher. Attachments (PDF/PNG/JPG,
+  5 MB, up to 5 per entry) are checked by file content and **cannot be deleted** once added, to protect the audit trail.
 
 ## Known notes
 - `npm audit` reports 2 moderate findings from `uuid` inside the `exceljs` export library (GHSA-w5hq-g745-h8pq, only

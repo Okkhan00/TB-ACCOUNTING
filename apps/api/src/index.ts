@@ -9,6 +9,10 @@ import { journalRoutes } from "./routes/journal";
 import { periodRoutes } from "./routes/periods";
 import { partyRoutes, lookupRoutes } from "./routes/parties";
 import { ledgerRoutes } from "./routes/ledgers";
+import { cashBankRoutes } from "./routes/cashbank";
+import { voucherRoutes } from "./routes/vouchers";
+import { incomeExpenseRoutes } from "./routes/incomeexp";
+import { attachmentRoutes } from "./routes/attachments";
 
 const app = new Hono<AppEnv>();
 
@@ -38,6 +42,11 @@ app.route("/api/suppliers", partyRoutes("supplier"));
 app.route("/api/customers", partyRoutes("customer"));
 app.route("/api/lookups", lookupRoutes);
 app.route("/api/ledgers", ledgerRoutes);
+app.route("/api/cash-bank", cashBankRoutes);
+app.route("/api/receipts", voucherRoutes("receipt"));
+app.route("/api/payments", voucherRoutes("payment"));
+app.route("/api/ie", incomeExpenseRoutes);
+app.route("/api/attachments", attachmentRoutes);
 
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 app.onError((err, c) => {

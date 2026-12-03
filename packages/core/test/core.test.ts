@@ -85,3 +85,20 @@ describe("permissions", () => {
     expect(hasPermission("ADMIN", DEFAULT_ROLE_PERMISSIONS.ADMIN, "backup.manage")).toBe(false);
   });
 });
+
+import { amountInWords } from "../src";
+describe("amount in words (PKR)", () => {
+  it("uses lakh / crore grouping", () => {
+    expect(amountInWords(0)).toBe("Rupees Zero Only");
+    expect(amountInWords(100)).toBe("Rupees One Only");
+    expect(amountInWords(125050)).toBe("Rupees One Thousand Two Hundred Fifty and Fifty Paisa Only");
+    expect(amountInWords(5000000)).toBe("Rupees Fifty Thousand Only");
+    expect(amountInWords(12345600)).toBe("Rupees One Lakh Twenty-Three Thousand Four Hundred Fifty-Six Only");
+    expect(amountInWords(1_00_00_000 * 100 + 1)).toBe("Rupees One Crore and One Paisa Only");
+    expect(amountInWords(21_00_000_00)).toBe("Rupees Twenty-One Lakh Only");
+  });
+  it("rejects bad input", () => {
+    expect(() => amountInWords(-1)).toThrow();
+    expect(() => amountInWords(1.5)).toThrow();
+  });
+});

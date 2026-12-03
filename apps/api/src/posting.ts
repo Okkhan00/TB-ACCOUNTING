@@ -144,6 +144,7 @@ async function lookupByKey(db: D1Database, key: string) {
 function mapDbError(e: unknown): never {
   const m = e instanceof Error ? e.message : String(e);
   if (/period is closed/i.test(m)) throw new PostingError(409, "Accounting period is closed");
+  if (/NOT NULL constraint failed: overdraft_check/i.test(m)) throw new PostingError(409, "Insufficient balance in the source account");
   if (/NOT NULL constraint failed: balance_check/i.test(m)) throw new PostingError(400, "Journal failed balance verification");
   if (/immutable|control account|CHECK constraint/i.test(m)) throw new PostingError(400, "Rejected by database integrity rules");
   throw e;
